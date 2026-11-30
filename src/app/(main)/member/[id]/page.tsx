@@ -11,6 +11,8 @@ import { themeCssVars } from "@/lib/theme";
 import ClaimReminder from "./components/ClaimReminder";
 import { Alert } from "@/app/components/shared/Alert";
 
+const LOW_BALANCE_PESOS = 100;
+
 export default function MemberPage() {
   const { memberLoyalty } = useMemberLoyalty();
   const [history, setHistory] = useState<Paginated | null>(null);
@@ -36,9 +38,14 @@ export default function MemberPage() {
     .reduce((min, curr) => Math.min(min, curr), Infinity);
     
   const canClaimReward = memberLoyalty.points >= minimumGoalPoints;
-  const shouldPromptWalletTopUp =
-    memberLoyalty.loyaltyProgram.type === "WALLET_BASED" &&
-    (memberLoyalty.walletBalance ?? 0) === 0;
+  const walletBalance = memberLoyalty.walletBalance ?? 0;
+  const isWalletBased = memberLoyalty.loyaltyProgram.type === "WALLET_BASED";
+  const shouldPromptZeroWalletBalance =
+    isWalletBased && walletBalance === 0;
+  const shouldPromptLowWalletBalance =
+    isWalletBased &&
+    walletBalance > 0 &&
+    walletBalance <= LOW_BALANCE_PESOS * 100;
 
   return (
     <div className="flex-1 relative overflow-hidden" style={themeVars}>
@@ -51,7 +58,7 @@ export default function MemberPage() {
             message="You've earned a reward. Claim it now! 🎁"
             dismissible
           />}
-          {shouldPromptWalletTopUp && (
+          {shouldPromptZeroWalletBalance && (
             <Alert
               variant="warning"
               title="Your wallet balance is zero"
@@ -59,6 +66,15 @@ export default function MemberPage() {
               dismissible
             />
           )}
+          {!shouldPromptZeroWalletBalance && shouldPromptLowWalletBalance && (
+            <Alert
+              variant="warning"
+              title="Your wallet balance is low"
+              message="Your balance is ₱100 or less. Top up soon to keep earning points with every purchase."
+              dismissible
+            />
+          )}
+
           <LoyaltyCardSection />
           {!isLoadingHistory && history?.items.length === 0 && (
             <HowItWorksSection />
