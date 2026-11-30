@@ -6,14 +6,15 @@ import { LoyaltyCardSection } from "@/app/(main)/member/[id]/components/LoyaltyC
 import { getMemberPointsHistory } from "@/lib/api/member";
 import { useMemberLoyalty } from "./MemberContext";
 import { useEffect, useState } from "react";
-import { Paginated } from "@/types/domain";
+import type { Paginated } from "@/types/domain";
 import { themeCssVars } from "@/lib/theme";
 import ClaimReminder from "./components/ClaimReminder";
 import { Alert } from "@/app/components/shared/Alert";
 
 export default function MemberPage() {
   const { memberLoyalty } = useMemberLoyalty();
-  const [history, setHistory] = useState<Paginated | null>();
+  const [history, setHistory] = useState<Paginated | null>(null);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(true);
 
   const { theme } = memberLoyalty.shop.config;
   const themeVars = theme ? themeCssVars(theme) : undefined;
@@ -22,6 +23,7 @@ export default function MemberPage() {
     async function fetchHistory() {
       const data = await getMemberPointsHistory(memberLoyalty.id);
       setHistory(data);
+      setIsLoadingHistory(false);
     }
 
     if (memberLoyalty) {
@@ -58,8 +60,10 @@ export default function MemberPage() {
             />
           )}
           <LoyaltyCardSection />
-          {history && history.items.length === 0 && <HowItWorksSection />}
-          {history && <ActivityHistorySection history={history} />}
+          {!isLoadingHistory && history?.items.length === 0 && (
+            <HowItWorksSection />
+          )}
+          <ActivityHistorySection history={history} isLoading={isLoadingHistory} />
         </div>
       </main>
 
