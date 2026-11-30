@@ -1,12 +1,10 @@
+import type { LoyaltyProgram } from "@/types/loyalty-program.types";
+
 export type MemberLoyalty = {
   id: string;
   points: number;
-  loyaltyProgram: {
-    id: string;
-    name: string;
-    type: string;
-    config: StampBasedConfig;
-  },
+  walletBalance: number | null;
+  loyaltyProgram: LoyaltyProgram,
   shop: {
     id: string;
     name: string;
@@ -20,18 +18,6 @@ export type ShopConfig = {
   iconLocation: string;
   theme?: ThemeColors;
 }
-
-export type StampBasedConfig = {
-  stampIcon: string;
-  availableRewards: RewardMetadata[];
-};
-
-export type RewardMetadata = {
-  code: string;
-  name: string;
-  description?: string;
-  goalPoints: number;
-};
 
 export type ThemeColors = {
   primary?: string;
@@ -53,17 +39,23 @@ export type ThemeColors = {
 };
 
 
-export type MemberPointsHistory = {
+export type Paginated = {
   page: number;
   size: number;
   total: number;
-  items: MemberPointTransaction[];
+  items: MemberLoyaltyHistoryItem[];
 }
 
-export type MemberPointTransaction = {
-  id: string;
-  memberId: string;
-  points: number;
+export type MemberLoyaltyHistoryItem = {
+  walletTransactionId: number | null;
+  pointTransactionId: number | null;
+  transactionDate: Date;
+  type: 'ACCUMULATION' | 'WALLET_TOP_UP' | 'WALLET_SPEND' | 'REDEMPTION'
+  points: number | null;
+  balance: number | null;
+  reward: {
+    redemptionId: string;
+    name: string;
+  } | null;
   notes?: string;
-  dateCreated: Date;
-};
+}
