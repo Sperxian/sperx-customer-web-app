@@ -6,13 +6,51 @@ import type { Paginated } from "@/types/domain";
 import type { LoyaltyProgramType } from "@/types/loyalty-program.types";
 
 interface ActivityHistoryProps {
-  history: Paginated;
+  history: Paginated | null;
+  isLoading: boolean;
 }
 
-export function ActivityHistorySection({ history }: ActivityHistoryProps) {
+export function ActivityHistorySection({
+  history,
+  isLoading,
+}: ActivityHistoryProps) {
   const {
     memberLoyalty: { loyaltyProgram },
   } = useMemberLoyalty();
+
+  if (isLoading) {
+    return (
+      <div role="status" aria-label="Loading recent activity" aria-busy="true">
+        <p className="text-sm capitalize mb-2 text-foreground/50">
+          Recent activity
+        </p>
+
+        <div className="animate-pulse" aria-hidden="true">
+          {[0, 1, 2].map((row) => (
+            <div
+              key={row}
+              className="flex items-center gap-2 py-2 border-b border-foreground/10"
+            >
+              <div className="w-[36px] aspect-square rounded-full bg-foreground/10 flex-shrink-0" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="h-3 w-2/3 rounded bg-foreground/10" />
+                <div className="h-2 w-1/3 rounded bg-foreground/10" />
+              </div>
+              <div className="w-12 space-y-2">
+                <div className="h-2 rounded bg-foreground/10" />
+                <div className="h-2 rounded bg-foreground/10" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (history === null) {
+    return null;
+  }
+
   const stampIcon =
     "stampIcon" in loyaltyProgram.config
       ? loyaltyProgram.config.stampIcon
