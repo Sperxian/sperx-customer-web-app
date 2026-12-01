@@ -1,63 +1,16 @@
 "use client";
 
-import {
-  BadgeCheckIcon,
-  CakeIcon,
-  CakeSliceIcon,
-  CandyIcon,
-  CarFrontIcon,
-  CoffeeIcon,
-  CookieIcon,
-  CupSodaIcon,
-  HamburgerIcon,
-  HeartIcon,
-  IceCreamBowlIcon,
-  IceCreamConeIcon,
-  PawPrintIcon,
-  PizzaIcon,
-  PopsicleIcon,
-  SaladIcon,
-  SandwichIcon,
-  ScissorsIcon,
-  ShirtIcon,
-  ShoppingBagIcon,
-  StarIcon,
-  UtensilsCrossedIcon,
-  UtensilsIcon,
-  WashingMachineIcon,
-} from "lucide-react";
+import { BadgeCheckIcon } from "lucide-react";
+import { DynamicIcon, iconNames } from "lucide-react/dynamic";
 import { useMemberLoyalty } from "../../(main)/member/[id]/MemberContext";
 import { StampBasedConfig } from "@/types/loyalty-program.types";
 
-const iconMap = {
-  milk_tea: CupSodaIcon,
-  coffee: CoffeeIcon,
-  utensils: UtensilsIcon,
-  utensils_crossed: UtensilsCrossedIcon,
-  cookie: CookieIcon,
-  popsicle: PopsicleIcon,
-  candy: CandyIcon,
-  pizza: PizzaIcon,
-  salad: SaladIcon,
-  hamburger: HamburgerIcon,
-  sandwich: SandwichIcon,
-  cake: CakeIcon,
-  cake_slice: CakeSliceIcon,
-  ice_cream: IceCreamBowlIcon,
-  ice_cream2: IceCreamConeIcon,
-  scissors: ScissorsIcon,
-  star: StarIcon,
-  heart: HeartIcon,
-  laundry: WashingMachineIcon,
-  clothes: ShirtIcon,
-  car: CarFrontIcon,
-  shop: ShoppingBagIcon,
-  pet: PawPrintIcon,
-  badge: BadgeCheckIcon,
-};
-export type IconName = keyof typeof iconMap;
+export type IconName = (typeof iconNames)[number];
 
-const DEFAULT_ICON = BadgeCheckIcon;
+export function normalizeStampIcon(icon?: string): IconName {
+  if (!icon) return "badge-check";
+  return iconNames.includes(icon as IconName) ? (icon as IconName) : "badge-check";
+}
 
 interface Props {
   filled?: boolean;
@@ -78,9 +31,15 @@ export function MemberLoyaltyStamp({ filled = false, size = 20 }: Props) {
 }
 
 export function LoyaltyStamp({ filled = false, size = 20, icon }: Props) {
-  const finalIcon = icon as IconName;
-  const IconComponent = iconMap[finalIcon] ?? DEFAULT_ICON;
+  const normalizedIcon = normalizeStampIcon(icon);
   const color = filled ? "var(--secondary)" : "var(--primary-lighter)";
 
-  return <IconComponent color={color} size={size} />;
+  return (
+    <DynamicIcon
+      name={normalizedIcon}
+      fallback={() => <BadgeCheckIcon />}
+      color={color}
+      size={size}
+    />
+  );
 }
